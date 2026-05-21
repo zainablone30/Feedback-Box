@@ -1,0 +1,424 @@
+/* ── Shell / Layout ── */
+.fb-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  position: relative;
+}
+
+/* Subtle grid background */
+.fb-shell::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 48px 48px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Radial glow at top */
+.fb-shell::after {
+  content: '';
+  position: fixed;
+  top: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 700px;
+  height: 500px;
+  background: radial-gradient(ellipse at center, rgba(200,240,96,0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ── Header ── */
+.fb-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 32px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(10,10,10,0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.fb-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fb-logo-mark {
+  display: block;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(200,240,96,0.2);
+  animation: pulse-glow 2.5s ease-in-out infinite;
+}
+
+.fb-logo-text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.03em;
+  color: var(--text-1);
+}
+
+.fb-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 1px solid rgba(200,240,96,0.25);
+  padding: 4px 10px;
+  border-radius: 100px;
+}
+
+/* ── Main ── */
+.fb-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 64px 24px 80px;
+  animation: fadeIn 0.5s ease both;
+}
+
+/* ── Hero ── */
+.fb-hero {
+  max-width: 560px;
+  width: 100%;
+  text-align: center;
+  margin-bottom: 52px;
+}
+
+.fb-hero-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 16px;
+}
+
+.fb-hero-title {
+  font-size: clamp(32px, 6vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  color: var(--text-1);
+  margin-bottom: 18px;
+}
+
+.fb-hero-accent {
+  color: var(--accent);
+  position: relative;
+}
+
+.fb-hero-desc {
+  font-size: 15px;
+  color: var(--text-2);
+  line-height: 1.7;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+/* ── Form ── */
+.fb-form {
+  max-width: 560px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 36px 40px;
+  box-shadow: var(--shadow-lg);
+}
+
+@media (max-width: 600px) {
+  .fb-form { padding: 28px 22px; }
+}
+
+.fb-fieldset {
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fb-label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+/* ── Category pills ── */
+.fb-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fb-cat-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 100px;
+  border: 1px solid var(--border-2);
+  background: var(--bg-3);
+  color: var(--text-2);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.fb-cat-pill:hover {
+  border-color: var(--accent-dim);
+  color: var(--text-1);
+  background: var(--bg-4);
+}
+
+.fb-cat-pill--active {
+  border-color: var(--accent) !important;
+  background: var(--accent-bg) !important;
+  color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(200,240,96,0.1);
+}
+
+.fb-cat-icon {
+  font-size: 14px;
+}
+
+/* ── Textarea ── */
+.fb-textarea-wrap {
+  position: relative;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-2);
+  background: var(--bg-3);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  overflow: hidden;
+}
+
+.fb-textarea-wrap:focus-within,
+.fb-textarea-wrap--active {
+  border-color: var(--accent-dim);
+  box-shadow: 0 0 0 3px rgba(200,240,96,0.08);
+}
+
+.fb-textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-1);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.65;
+  padding: 16px 18px 36px;
+  resize: vertical;
+  min-height: 140px;
+}
+
+.fb-textarea::placeholder {
+  color: var(--text-3);
+}
+
+.fb-char-count {
+  position: absolute;
+  bottom: 10px;
+  right: 14px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.fb-char-warn {
+  color: #f59e0b;
+}
+
+/* ── Error ── */
+.fb-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--red-bg);
+  border: 1px solid rgba(255,92,92,0.25);
+  border-radius: var(--radius-md);
+  color: var(--red);
+  font-size: 13px;
+  animation: slideDown 0.2s ease;
+}
+
+/* ── Submit button ── */
+.fb-btn-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px 28px;
+  border-radius: var(--radius-lg);
+  border: none;
+  background: var(--accent);
+  color: #0a0a0a;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fb-btn-submit:hover:not(:disabled) {
+  background: #d9ff6e;
+  transform: translateY(-1px);
+  box-shadow: var(--glow);
+}
+
+.fb-btn-submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.fb-btn-submit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.fb-btn-submit--loading {
+  pointer-events: none;
+}
+
+.fb-btn-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(0,0,0,0.2);
+  border-top-color: #0a0a0a;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+  flex-shrink: 0;
+}
+
+/* ── Privacy note ── */
+.fb-privacy-note {
+  font-size: 11px;
+  color: var(--text-3);
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+
+/* ── Ghost button ── */
+.fb-btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border-2);
+  color: var(--text-2);
+  font-family: var(--font-body);
+  font-size: 14px;
+  padding: 10px 22px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.fb-btn-ghost:hover {
+  border-color: var(--accent-dim);
+  color: var(--text-1);
+}
+
+/* ── Footer ── */
+.fb-footer {
+  padding: 20px 32px;
+  display: flex;
+  justify-content: center;
+  border-top: 1px solid var(--border);
+}
+
+.fb-admin-trigger {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  border: none;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: color 0.18s ease;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+}
+
+.fb-admin-trigger:hover {
+  color: var(--text-2);
+}
+
+.fb-admin-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--text-3);
+  border-radius: 50%;
+  transition: background 0.18s ease;
+}
+
+.fb-admin-trigger:hover .fb-admin-dot {
+  background: var(--accent);
+}
+
+/* ── Success state ── */
+.fb-success {
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  padding: 60px 24px;
+}
+
+.fb-success-icon {
+  width: 72px;
+  height: 72px;
+  background: var(--accent-bg);
+  border: 1.5px solid rgba(200,240,96,0.4);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  box-shadow: var(--glow);
+}
+
+.fb-success-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.fb-success-title {
+  font-size: 32px;
+  letter-spacing: -0.04em;
+  color: var(--text-1);
+}
+
+.fb-success-body {
+  font-size: 15px;
+  color: var(--text-2);
+  line-height: 1.7;
+  max-width: 360px;
+}
