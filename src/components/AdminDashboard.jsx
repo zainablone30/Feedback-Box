@@ -94,6 +94,9 @@ export default function AdminDashboard({ session }) {
 
   // ── Delete ───────────────────────────────────────────
   async function handleDelete(id) {
+    // Confirm destructive action
+    if (!window.confirm('Delete this feedback? This action cannot be undone.')) return
+
     const { error } = await supabase
       .from('feedback')
       .delete()
@@ -101,6 +104,41 @@ export default function AdminDashboard({ session }) {
 
     if (error) console.error('Delete error:', error)
     // Realtime will remove item from UI automatically
+  }
+
+  // ── Mark all reviewed ─────────────────────────────────
+  async function handleMarkAllReviewed() {
+    if (!window.confirm('Mark all feedback as reviewed?')) return
+    const { error } = await supabase
+      .from('feedback')
+      .update({ is_reviewed: true })
+      .eq('is_reviewed', false)
+
+    if (error) console.error('Mark all reviewed error:', error)
+  }
+
+  // ── Export visible feedback as CSV ────────────────────
+  function handleExportCSV() {
+    const rows = filtered.map(f => ({
+      id: f.id,
+      message: f.message.replace(/\n/g, ' '),
+      category: f.category,
+      is_reviewed: f.is_reviewed,
+      created_at: f.created_at,
+    }))
+    if (rows.length === 0) {
+      alert('No rows to export')
+      return
+    }
+    const header = Object.keys(rows[0]).join(',')
+    const csv = rows.map(r => Object.values(r).map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')
+    const blob = new Blob([header + '\n' + csv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `feedback_export_${new Date().toISOString()}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
   }
 
   // ── Filtering & searching ───────────────────────────
@@ -121,6 +159,24 @@ export default function AdminDashboard({ session }) {
 
   const pendingCount  = feedback.filter(f => !f.is_reviewed).length
   const reviewedCount = feedback.filter(f =>  f.is_reviewed).length
+
+  // ── Category breakdown ──────────────────────────────
+  const catCounts = {}
+  const CATEGORY_ORDER = ['academic', 'facilities', 'teaching', 'administration', 'campus-life', 'other']
+  CATEGORY_ORDER.forEach(cat => { catCounts[cat] = feedback.filter(f => f.category === cat).length })
+
+  // ── Most recent feedback ────────────────────────────
+  const mostRecent = feedback[0] ? feedback[0] : null
+
+  // ── Category colors for chart ──────────────────────
+  const CAT_CHART_COLORS = {
+    academic: '#5ca9ff',
+    facilities: '#fbbf24',
+    teaching: '#c8f060',
+    administration: '#a78bfa',
+    'campus-life': '#34d399',
+    other: '#9ca3af',
+  }
 
   return (
     <div className="ad-shell">
@@ -189,7 +245,95 @@ export default function AdminDashboard({ session }) {
           </div>
         </div>
 
-        {/* ── Filter bar ── */}
+        {/* ── Insights & Category breakdown ── */}
+        <div className="ad-insights">
+          {/* Category breakdown */}
+          <div className="ad-insight-card">
+            <div className="ad-insight-title">
+              <span>📊</span>
+              Feedback by Category
+            </div>
+            <div className="ad-insight-content">
+              {CATEGORY_ORDER.map(cat => {
+                const count = catCounts[cat]
+                const total = feedback.length || 1
+                const pct = Math.round((count / total) * 100)
+                return (
+                  <div key={cat}>
+                    <div className="ad-insight-row">
+                      <div className="ad-insight-label">
+                        {CAT_LABELS[cat]}
+                      </div>
+                      <div className="ad-insight-value">{count}</div>
+                    </div>
+                    <div className="ad-cat-bar">
+                      <div
+                        className="ad-cat-bar-segment"
+                        style={{
+                          flex: count,
+                          background: CAT_CHART_COLORS[cat],
+                          opacity: 0.8,
+                        }}
+                      />
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* Quick insights & actions */}
+          <div className="ad-insight-card">
+            <div className="ad-insight-title">
+              <span>⚡</span>
+              Quick Insights
+            </div>
+            <div className="ad-insight-content">
+              <div className="ad-insight-row">
+                <div className="ad-insight-label">Response Rate</div>
+                <div className="ad-insight-value">
+                  {feedback.length > 0 ? Math.round((reviewedCount / feedback.length) * 100) : 0}%
+                </div>
+              </div>
+              <div className="ad-insight-row">
+                <div className="ad-insight-label">Avg per Category</div>
+                <div className="ad-insight-value">
+                  {feedback.length > 0 ? (feedback.length / CATEGORY_ORDER.length).toFixed(1) : 0}
+                </div>
+              </div>
+              {mostRecent && (
+                <div className="ad-insight-row">
+                  <div className="ad-insight-label">Latest Submission</div>
+                  <div className="ad-insight-value" style={{ fontSize: '12px', color: 'var(--text-2)' }}>
+                    {new Date(mostRecent.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="ad-quick-actions">
+              <button className="ad-quick-btn" onClick={handleMarkAllReviewed} title="Mark all feedback as reviewed">
+                ✓ Mark All
+              </button>
+              <button className="ad-quick-btn" onClick={handleExportCSV} title="Export feedback as CSV">
+                ↓ Export
+              </button>
+              <button
+                className="ad-quick-btn"
+                onClick={() => { setFilterCategory('all'); setFilterStatus('all'); setSearchQuery('') }}
+                title="Clear all filters"
+              >
+                ⟳ Reset
+              </button>
+              <button
+                className="ad-quick-btn"
+                onClick={() => setFilterStatus(filterStatus === 'pending' ? 'all' : 'pending')}
+                title="View pending feedback"
+              >
+                ⏱ Pending
+              </button>
+            </div>
+          </div>
+        </div>
         <div className="ad-filters">
           {/* Search */}
           <div className="ad-search-wrap">
@@ -264,6 +408,23 @@ export default function AdminDashboard({ session }) {
               )}
             </svg>
             {sortOrder === 'desc' ? 'Newest first' : 'Oldest first'}
+          </button>
+          <button
+            className="ad-sort-btn"
+            onClick={handleExportCSV}
+            title="Export visible feedback as CSV"
+            style={{ marginLeft: 8 }}
+          >
+            Export CSV
+          </button>
+
+          <button
+            className="ad-sort-btn"
+            onClick={handleMarkAllReviewed}
+            title="Mark all visible feedback as reviewed"
+            style={{ marginLeft: 8 }}
+          >
+            Mark all reviewed
           </button>
         </div>
 

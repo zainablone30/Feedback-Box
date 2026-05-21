@@ -103,11 +103,12 @@
 }
 
 .fb-hero-eyebrow {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--text-3);
+  color: var(--text-2);
   margin-bottom: 16px;
+  font-weight: 600;
 }
 
 .fb-hero-title {
@@ -158,11 +159,11 @@
 
 .fb-label {
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 13px;
+  font-weight: 700;
+  font-size: 14px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--text-2);
+  color: var(--text-1);
 }
 
 /* ── Category pills ── */
@@ -176,14 +177,14 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 14px;
+  padding: 10px 16px;
   border-radius: 100px;
   border: 1px solid var(--border-2);
   background: var(--bg-3);
   color: var(--text-2);
   font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.18s ease;
   white-space: nowrap;
@@ -229,11 +230,12 @@
   outline: none;
   color: var(--text-1);
   font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 1.65;
-  padding: 16px 18px 36px;
+  font-size: 16px;
+  line-height: 1.7;
+  padding: 18px 20px 36px;
   resize: vertical;
-  min-height: 140px;
+  min-height: 160px;
+  font-weight: 400;
 }
 
 .fb-textarea::placeholder {
@@ -272,14 +274,14 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 15px 28px;
+  padding: 16px 32px;
   border-radius: var(--radius-lg);
   border: none;
   background: var(--accent);
   color: #0a0a0a;
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 15px;
+  font-weight: 800;
+  font-size: 16px;
   letter-spacing: -0.01em;
   cursor: pointer;
   transition: all 0.2s ease;
